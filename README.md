@@ -1,78 +1,133 @@
-# FinanceResearchAgent
-### Financial Research Assistant | Python · Pandas · Financial Analysis
+# Finance Research Agent
 
-FinanceResearchAgent is a finance and data analytics portfolio project focused on developing a Python-based assistant for company financial research. It aims to retrieve relevant information from public sources, analyze financial data, validate findings, and generate structured research reports with source references and clearly stated limitations.
+### Evidence-Grounded Company Research | Python · Pandas · NumPy · PDF Extraction
+
+A portfolio project that explores a reproducible financial-research workflow using public company disclosures. The current case study focuses on **Reliance Industries Limited (RIL)** and its **Integrated Annual Report FY 2025–26**.
+
+The notebook extracts report text, retrieves passages relevant to financial questions, preserves PDF page references, validates selected financial metrics, and returns a structured answer or a manual-review status when the evidence is insufficient.
+
+> **Current scope:** This is a working research prototype, not yet a fully autonomous AI agent. Its current retrieval and answer pipeline is primarily keyword- and rule-based. LLM integration and a Streamlit interface are planned, not implemented.
 
 ## Project Objective
 
-The objective is to build a reproducible financial research workflow that accepts a company research question, identifies relevant evidence, analyzes financial metrics, and prepares a structured report to support further research.
+Build a research assistant that can:
 
-## Initial Research Case
+- Accept a company-related financial research question.
+- Search a source document for relevant passages.
+- Preserve source URL, reporting period, and PDF page references.
+- Extract and validate selected financial metrics.
+- Explain selected reported movements using evidence from the report.
+- Flag unsupported questions for manual review instead of inventing an answer.
 
-**Company:** Reliance Industries Limited (RIL)  
-**Research Source:** Integrated Annual Report FY 2025–26
+## Research Case
 
-The initial research covers:
+| Field | Detail |
+|---|---|
+| Company | Reliance Industries Limited |
+| Report | Integrated Annual Report FY 2025–26 |
+| Reporting period | 1 April 2025 – 31 March 2026 |
+| Primary source | [Official RIL annual report](https://www.ril.com/ar2025-26/index.html) |
+| Development environment | Google Colab |
 
-- Company and business overview
-- Financial performance and key financial ratios
-- Year-over-year financial-ratio movements
-- Industry trends and business risks
-- Valuation indicators, where reliable data is available
-- Source evidence, validation results, and data limitations
+The workflow also records the official [RIL financial reporting page](https://www.ril.com/investors/financial-reporting) as a source for quarterly and full-year disclosures.
 
-## Technology Stack
+## Current Workflow
 
-- **Python** — research workflow and analysis
-- **Google Colab** — development and experimentation
-- **Pandas** — financial data processing
-- **PDF text extraction** — annual-report evidence retrieval
-- **GitHub** — version control and project documentation
-- **LLM/API integration** — planned enhancement
-- **Streamlit** — planned user interface
+1. **Load the source report.** The notebook expects the PDF to be available in the Colab runtime as `/content/RIL-Integrated-Annual-Report-2025-26.pdf`.
+2. **Extract PDF text.** `pypdf` is used to extract page-level text and retain PDF page numbers.
+3. **Build the searchable corpus.** Extracted pages are saved as JSON records with company, reporting period, source file, source URL, PDF page, and text.
+4. **Retrieve relevant evidence.** Keyword-based search locates pages and passages related to selected financial metrics and research questions.
+5. **Validate selected metrics.** Metric-specific extraction and checks are used to reduce unrelated evidence and identify values that need manual review.
+6. **Generate a research response.** The current rule-based research function returns an answer with supporting evidence or a `needs_review` status when it cannot confirm the requested metric.
+7. **Prepare report outputs.** The notebook creates evidence, validation, audit, and draft/final report files in the Colab runtime.
 
-## Current Development Status
+## Implemented and Tested
 
-The project has progressed through initial setup and financial research prototyping.
+The saved notebook contains executed outputs for the following work:
 
-Work completed or explored includes:
+- Extracted text from all **147 pages** of the supplied annual-report PDF.
+- Created a page-level searchable JSON research dataset.
+- Built keyword and metric-specific evidence retrieval.
+- Created financial-ratio evidence and validation tables.
+- Added year-over-year ratio comparison and manual-audit outputs.
+- Prepared draft and final RIL research report files.
+- Added a research function that returns source-linked answers for selected questions.
 
-- Setting up the project environment and research source register
-- Loading and extracting text from the RIL Integrated Annual Report FY 2025–26
-- Building Python-based evidence retrieval for financial research questions
-- Extracting and organizing selected financial-ratio evidence
-- Comparing FY 2024–25 and FY 2025–26 financial ratios
-- Calculating percentage changes and identifying increases or decreases
-- Testing evidence retrieval and identifying questions requiring further review
+The notebook's final saved regression test records:
 
-**Important:** This is an evolving prototype. Full LLM integration, comprehensive financial-data retrieval, complete source validation, and end-to-end automated report generation remain under development.
+| Test question | Recorded result |
+|---|---|
+| Current Ratio, FY 2025–26 | `EVIDENCE_FOUND` |
+| Debt-Equity Ratio, FY 2025–26 | `EVIDENCE_FOUND` |
+| Net Profit Margin, FY 2025–26 | `EVIDENCE_FOUND` |
+| Consolidated revenue, FY 2025–26 | `EVIDENCE_FOUND` |
+| Future outlook | `NEEDS_REVIEW` |
 
-## Planned Features
+These are the results saved in the notebook at the time it was committed. Re-run the notebook to reproduce them in a fresh runtime.
 
-1. Natural-language financial research questions
-2. Retrieval from suitable public sources and financial-data APIs
-3. Python-based financial analysis and validation
-4. LLM-generated research summaries
-5. Source attribution and evidence-based responses
-6. Error handling and identification of missing information
-7. Automated report generation
-8. A simple Streamlit interface
+## Run the Project
+
+### 1. Open the Colab notebook
+
+[![Open in Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Priya-ssharma/Finance_Research_Agent/blob/main/Finance_Research_Agent.ipynb)
+
+### 2. Install dependencies
+
+In a local Python environment:
+
+```bash
+pip install -r requirements.txt
+```
+
+The notebook also installs `pypdf` in its PDF extraction section.
+
+### 3. Provide the annual report PDF
+
+Upload the official RIL FY 2025–26 annual-report PDF to the Colab session and make sure its filename is:
+
+```text
+RIL-Integrated-Annual-Report-2025-26.pdf
+```
+
+The notebook currently reads it from `/content/`. The PDF and generated `finance_research_output` files are not stored in this repository; they are created or supplied in the Colab runtime.
+
+### 4. Run the notebook from top to bottom
+
+Run the cells in order so the extracted page corpus and research functions are initialized before the tests and report-generation cells.
+
+## Repository Structure
+
+```text
+Finance_Research_Agent/
+├── Finance_Research_Agent.ipynb
+├── README.md
+├── requirements.txt
+└── docs/
+    ├── source_register.md
+    └── financial research report template.
+```
+
+## Evidence and Research Controls
+
+- Prefer official company disclosures.
+- Record reporting periods, units, source URLs, and PDF page references.
+- Keep reported facts separate from analytical interpretation.
+- Distinguish standalone and consolidated figures; they are not interchangeable.
+- Do not treat a keyword match alone as proof that a passage supports an answer.
+- Flag missing, conflicting, or unverified evidence.
+- Do not present historical annual-report data as live market data.
+- Review important figures against the original source before using them.
+
+## Known Limitations and Next Development Steps
+
+- The PDF must currently be uploaded manually to the Colab runtime.
+- Search and answer generation are primarily keyword- and rule-based; there is no completed LLM-based agent orchestration yet.
+- Some metric mappings and answer rules are defined in the notebook and need to be consolidated into reusable modules.
+- The notebook contains development and diagnostic iterations; a cleaner modular Python package and automated tests are future improvements.
+- Generated reports and evidence files are not automatically committed back to GitHub.
+- Broader source coverage, peer comparisons, valuation analysis, and market-data freshness checks remain future work.
+- A Streamlit interface and optional LLM integration are planned.
 
 ## Responsible Use
 
-This project is intended for educational, research, and portfolio purposes. Extracted financial information and generated summaries may contain errors and should be checked against the original sources.
-
-Unverified findings, missing information, and limitations should be identified explicitly. This project does not provide personalized investment advice or guarantee investment outcomes.
-
-## Future Development
-
-- Improve evidence retrieval and validation coverage
-- Expand financial metrics and business-risk analysis
-- Integrate an LLM/API into the research workflow
-- Generate structured reports with traceable source references
-- Add automated tests and reproducible examples
-- Develop and publish a simple research interface
-
----
-
-Created as part of a finance, data analytics, and AI/GenAI learning portfolio.
+This project is for educational, research, and portfolio purposes. Extracted information and generated summaries may contain errors. Verify important claims against the original company disclosures. This project does not provide personalized investment advice or guarantee investment outcomes.
